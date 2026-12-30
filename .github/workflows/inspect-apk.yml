@@ -1,0 +1,66 @@
+
+name: AVI GUILD GLORY V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inspect APK and Image
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          apk = Path("AVI_GUILD_GLORY_V1_signed.apk")
+
+          images = list(Path(".").glob("*.png"))
+
+          print("APK found:", apk.exists())
+          print("PNG files:", [str(x) for x in images])
+
+          if apk.exists():
+              with zipfile.ZipFile(apk) as z:
+                  names = z.namelist()
+
+                  print("\nRelevant APK resources:")
+                  for name in names:
+                      if any(word in name.lower() for word in [
+                          "splash", "logo", "icon",
+                          "menu", "toolbar", "title"
+                      ]):
+                          print(name)
+
+          print("\nRequested changes:")
+          print("1. New app icon")
+          print("2. New splash screen")
+          print("3. Remove three-dot menu")
+          print("4. Remove BLACKYMODS")
+          print("5. Add AVI GUILD GLORY V1 title")
+          PY
+
+      - name: Create Upgrade Report
+        run: |
+          echo "AVI GUILD GLORY V1 Upgrade Inspection" > upgrade-report.txt
+          echo "APK inspection completed." >> upgrade-report.txt
+          echo "Actual APK modifications require resource and layout analysis." >> upgrade-report.txt
+
+      - name: Upload Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVI-GUILD-Upgrade-Report
+          path: upgrade-report.txt
